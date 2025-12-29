@@ -1,0 +1,45 @@
+name: Node App Pipeline
+
+on:
+  pull_request:
+    branches:
+      - main
+
+  push:
+    branches:
+      - main
+      
+  push:
+    tags: 
+      - "v*"
+
+jobs:
+
+  # -------------------------
+  # Pull Request CI
+  # -------------------------
+  pr-check:
+    if: github.event_name == 'pull_request'
+    uses: ./org-ci-cd/.github/workflows/docker-node-ecr.yml
+    with:
+      aws-region: ap-south-1
+      ecr-repository: node-ci-cd-demo
+    secrets:
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
+
+  # -------------------------
+  # Main Branch Deploy
+  # -------------------------
+  main-deploy:
+    if: github.event_name == 'push'
+    uses: ./org-ci-cd/.github/workflows/docker-node-ecr.yml
+    with:
+      aws-region: ap-south-1
+      ecr-repository: node-ci-cd-demo
+      image-tag: latest
+    secrets:
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
